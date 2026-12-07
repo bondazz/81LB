@@ -2,7 +2,11 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  createSupabaseBrowserClient,
+  SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_URL,
+} from "@/lib/supabase/client";
 import { type Lang, normalizeLang } from "@/lib/i18n";
 import {
   deriveRecoveryKeypair,
@@ -919,12 +923,12 @@ export function SoraKickersApp({
       const { privateKey, publicKeyHex } = deriveRecoveryKeypair(regMnemonic.join(" "));
       privateKey.fill(0);
 
-      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/register-account`;
+      const url = `${SUPABASE_URL}/functions/v1/register-account`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
         },
         body: JSON.stringify({
           username: authUser.trim(),
@@ -982,10 +986,10 @@ export function SoraKickersApp({
 
     setModalBusy(true);
     try {
-      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/recover-account`;
+      const url = `${SUPABASE_URL}/functions/v1/recover-account`;
       const headers = {
         "Content-Type": "application/json",
-        apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+        apikey: SUPABASE_PUBLISHABLE_KEY,
       };
 
       const chalRes = await fetch(url, {
