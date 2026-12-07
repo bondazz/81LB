@@ -4679,3 +4679,229 @@ html {
     max-width: 94%;
   }
 }
+
+
+/* ================= LEFT-EDGE iPHONE DYNAMIC ISLAND ("ASK AI ABOUT 81LB") ================= */
+.sk-ai-island {
+  position: fixed;
+  left: 20px;
+  bottom: 24px;
+  z-index: 48;
+  max-width: calc(100vw - 40px);
+}
+
+.sk-ai-island-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 999px;
+  background: rgba(9, 10, 14, 0.88);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(228, 231, 238, 0.24);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition: transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.sk-ai-island-pill:hover {
+  transform: translateY(-2px) scale(1.025);
+  background: rgba(14, 16, 22, 0.94);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* Signature iPhone Dynamic Island sensor dot */
+.sk-ai-island-camera {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #020305;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.sk-ai-island-lens {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #93c5fd 0%, #1d4ed8 45%, #090d1a 100%);
+  box-shadow: 0 0 8px rgba(147, 197, 253, 0.45);
+}
+
+.sk-ai-island-label {
+  white-space: nowrap;
+}
+
+.sk-ai-island-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 2px;
+}
+
+.sk-ai-island-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(228, 231, 238, 0.72);
+}
+
+/* Expanded Dynamic Island Card */
+@keyframes skIslandMorphIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-12px, 14px, 0) scale(0.86);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.sk-ai-island-card {
+  width: min(372px, calc(100vw - 32px));
+  padding: 18px 18px 16px;
+  border-radius: 28px;
+  background: linear-gradient(155deg, rgba(18, 20, 27, 0.94) 0%, rgba(7, 8, 12, 0.97) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(228, 231, 238, 0.24);
+  color: #ffffff;
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  animation: skIslandMorphIn 0.48s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.sk-ai-island-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sk-ai-island-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-ai-island-kicker {
+  font: 600 9.5px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.12em;
+  color: rgba(212, 216, 224, 0.66);
+  margin-bottom: 3px;
+}
+
+.sk-ai-island-title-wrap strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.sk-ai-island-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(228, 231, 238, 0.18);
+  color: rgba(228, 231, 238, 0.84);
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sk-ai-island-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.sk-ai-island-desc {
+  margin: 11px 0 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(216, 220, 230, 0.78);
+}
+
+.sk-ai-island-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  padding: 10px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 640;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sk-ai-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.sk-ai-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.sk-ai-btn-chatgpt {
+  background: #ffffff;
+  color: #090a0d;
+  border: 1px solid #ffffff;
+}
+
+.sk-ai-btn-claude {
+  background: #d97757;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.sk-ai-btn-perplexity {
+  background: #1f7a85;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 680px) {
+  .sk-ai-island {
+    left: 14px;
+    bottom: 16px;
+  }
+
+  .sk-ai-island-pill {
+    padding: 9px 14px 9px 10px;
+    font-size: 12.5px;
+  }
+}

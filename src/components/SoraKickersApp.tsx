@@ -23,6 +23,7 @@ import { HistoricalBtcChart } from "./HistoricalBtcChart";
 import { BitcoinWordmarkInline, Logo81LBInline } from "./BrandInline";
 import ReferralShareStudio from "./ReferralShareStudio";
 import SupportConciergeChat from "./SupportConciergeChat";
+import AskAiIsland from "./AskAiIsland";
 
 export interface TermPlanRow {
   code: string;
@@ -2836,6 +2837,16 @@ export function SoraKickersApp({
             </button>
           ))}
         </nav>
+      )}
+
+      {/* Left-edge iPhone Dynamic Island — Ask ChatGPT / Claude / Perplexity about 81LB */}
+      {!inWallet && (
+        <AskAiIsland
+          lang={lang}
+          spreadUsd={liveSpreadUsd}
+          btcPriceUsd={quote?.price}
+          t={t}
+        />
       )}
 
       {/* Architectural Full-Bleed Obsidian GlassFold Footer (Landing only) */}
