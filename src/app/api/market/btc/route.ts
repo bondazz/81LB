@@ -16,7 +16,41 @@ function buildFallbackSeries(days: number, spot: number): Array<[number, number]
 }
 
 async function fetchLiveSpot(): Promise<{ price: number; source: string } | null> {
-  // Primary: Binance real-time ticker (sub-second live price, no strict rate limit)
+  // 1. Coinbase Spot (US/EU friendly, never geo-blocked on Vercel)
+  try {
+    const res = await fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const j = await res.json();
+      const p = Number(j?.data?.amount);
+      if (Number.isFinite(p) && p > 0) {
+        return { price: p, source: "Live Market" };
+      }
+    }
+  } catch {
+    // try next
+  }
+
+  // 2. Kraken Ticker (US/EU friendly, never geo-blocked on Vercel)
+  try {
+    const res = await fetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const j = await res.json();
+      const p = Number(j?.result?.XXBTZUSD?.c?.[0]);
+      if (Number.isFinite(p) && p > 0) {
+        return { price: p, source: "Live Market" };
+      }
+    }
+  } catch {
+    // try next
+  }
+
+  // 3. Binance Ticker
   try {
     const res = await fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT", {
       cache: "no-store",
@@ -30,20 +64,20 @@ async function fetchLiveSpot(): Promise<{ price: number; source: string } | null
       }
     }
   } catch {
-    // fallback to CoinGecko
+    // try next
   }
 
-  // Secondary: CoinGecko spot
+  // 4. CoinGecko Spot
   try {
     const res = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_last_updated_at=true",
+      "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
       { cache: "no-store", signal: AbortSignal.timeout(4000) }
     );
     if (res.ok) {
       const j = await res.json();
       const p = Number(j?.bitcoin?.usd);
       if (Number.isFinite(p) && p > 0) {
-        return { price: p, source: "CoinGecko" };
+        return { price: p, source: "Live Market" };
       }
     }
   } catch {
@@ -53,6 +87,24 @@ async function fetchLiveSpot(): Promise<{ price: number; source: string } | null
   return null;
 }
 
+async function fetchKrakenMiniChart(days: number): Promise<Array<[number, number]>> {
+  try {
+    const interval = days === 1 ? 30 : days === 7 ? 240 : 1440;
+    const since = Math.floor(Date.now() / 1000) - days * 86400;
+    const res = await fetch(
+      `https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=${interval}&since=${since}`,
+      { next: { revalidate: 120 }, signal: AbortSignal.timeout(4500) }
+    );
+    if (!res.ok) return [];
+    const j = await res.json();
+    const rows = j?.result?.XXBTZUSD || j?.result?.XBTUSD;
+    if (!Array.isArray(rows) || rows.length < 2) return [];
+    return rows.map((r: unknown[]) => [Number(r[0]) * 1000, Number(r[4])]);
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(req: NextRequest) {
   const spotOnly = req.nextUrl.searchParams.get("spot") === "1";
   const daysParam = Number(req.nextUrl.searchParams.get("days") || "1");
@@ -60,7 +112,7 @@ export async function GET(req: NextRequest) {
 
   const live = await fetchLiveSpot();
   const spotPrice = live?.price ?? 96420;
-  const source = live?.source ?? "Market Feed";
+  const source = live?.source ?? "Live Market";
 
   if (spotOnly) {
     return NextResponse.json(
@@ -69,20 +121,22 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  let prices: Array<[number, number]> = [];
-  try {
-    const chartRes = await fetch(
-      `https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=${days}`,
-      { next: { revalidate: 120 }, signal: AbortSignal.timeout(4500) }
-    );
-    if (chartRes.ok) {
-      const cJson = await chartRes.json();
-      if (Array.isArray(cJson?.prices) && cJson.prices.length > 1) {
-        prices = cJson.prices;
+  let prices = await fetchKrakenMiniChart(days);
+  if (prices.length < 2) {
+    try {
+      const chartRes = await fetch(
+        `https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=${days}`,
+        { next: { revalidate: 120 }, signal: AbortSignal.timeout(4500) }
+      );
+      if (chartRes.ok) {
+        const cJson = await chartRes.json();
+        if (Array.isArray(cJson?.prices) && cJson.prices.length > 1) {
+          prices = cJson.prices;
+        }
       }
+    } catch {
+      // use fallback
     }
-  } catch {
-    // use fallback series anchored to live spot
   }
 
   if (prices.length < 2) {

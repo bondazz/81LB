@@ -18,8 +18,11 @@ export async function POST(req: NextRequest) {
     }
 
     const requiredConfirmations = Number(process.env.BTC_REQUIRED_CONFIRMATIONS || "1");
-    const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supaKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+    const supaUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "https://vroszfbdcrnxwlehvtbf.supabase.co";
+    const supaKey =
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+      "sb_publishable_KI6upR75zx4wr0_apkiD5A_q-Eu40RC";
 
     const res = await fetch(`${supaUrl}/functions/v1/btc-deposit-sync`, {
       method: "POST",
