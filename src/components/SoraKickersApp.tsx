@@ -1292,12 +1292,13 @@ export function SoraKickersApp({
                 className="sk-user-pill"
                 onClick={() => openAuthModal("account")}
                 aria-label="Account profile"
+                title={`@${profile.username_display}`}
               >
                 <span className="sk-user-avatar" aria-hidden="true">
                   {profile.username_display.slice(0, 1)}
                   <span className="sk-user-avatar-dot" />
                 </span>
-                <span>@{profile.username_display}</span>
+                <span className="sk-user-pill-name">@{profile.username_display}</span>
               </button>
             ) : (
               <button
@@ -1308,22 +1309,26 @@ export function SoraKickersApp({
                 {t("Sign in", "Daxil ol")}
               </button>
             )}
-            <button
-              type="button"
-              className="sk-primary sk-sm"
-              onClick={() => openView("overview")}
-            >
-              {t("Open wallet", "Cüzdanı aç")}
-            </button>
-            <button
-              type="button"
-              className="sk-hamb"
-              aria-label="Navigation"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((v) => !v)}
-            >
-              ☰
-            </button>
+            {!inWallet && (
+              <button
+                type="button"
+                className="sk-primary sk-sm sk-header-cta"
+                onClick={() => openView("overview")}
+              >
+                {t("Open wallet", "Cüzdanı aç")}
+              </button>
+            )}
+            {!inWallet && (
+              <button
+                type="button"
+                className="sk-hamb"
+                aria-label="Navigation"
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen((v) => !v)}
+              >
+                ☰
+              </button>
+            )}
           </div>
         </div>
 

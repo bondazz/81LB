@@ -5018,14 +5018,69 @@ html {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 13px 0 6px;
+  padding: 0 12px 0 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(228, 231, 238, 0.24);
   color: #ffffff;
   font-size: 13px;
   font-weight: 620;
+  max-width: 185px;
+  min-width: 0;
+  flex-shrink: 1;
   transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.sk-user-pill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.sk-header-cta {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .sk-top .sk-bar {
+    gap: 8px;
+  }
+
+  .sk-top .sk-actions {
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .sk-lang-trigger {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .sk-user-pill {
+    height: 34px;
+    padding: 0 10px 0 5px;
+    font-size: 12px;
+    gap: 6px;
+    max-width: 126px;
+  }
+
+  .sk-user-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+    flex: none;
+  }
+
+  .sk-header-cta {
+    height: 34px;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
 }
 
 .sk-user-pill:hover {
