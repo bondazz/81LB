@@ -171,8 +171,12 @@ export function GlassFold({
       resolution: uniform("u_resolution"),
     }
 
+    const isMobile = window.innerWidth <= 900
+    const maxDpr = isMobile ? 0.75 : 1.25
+    const minFrameMs = isMobile ? 36 : 16
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       const width = Math.max(1, Math.round(canvas.clientWidth * dpr))
       const height = Math.max(1, Math.round(canvas.clientHeight * dpr))
       if (canvas.width !== width || canvas.height !== height) {
@@ -184,15 +188,15 @@ export function GlassFold({
 
     let elapsed = 0
     let last: number | null = null
+    let lastPaint = 0
     let frame = 0
+    let inView = true
 
     const draw = (now: number) => {
       const p = props.current
-      // accumulate speed over time, so changing it never makes the pattern jump
       if (last !== null) elapsed += Math.min((now - last) / 1000, 0.1) * p.speed
       last = now
 
-      resize()
       gl.uniform1f(u.time, elapsed)
       gl.uniform3fv(u.color1, hexToVec3(p.color1))
       gl.uniform3fv(u.color2, hexToVec3(p.color2))
@@ -204,21 +208,63 @@ export function GlassFold({
     }
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const loop = (now: number) => {
-      draw(now)
-      if (!still) frame = requestAnimationFrame(loop)
-    }
-    frame = requestAnimationFrame(loop)
+    resize()
+    draw(performance.now())
 
-    // with motion off there is no loop, so repaint the still frame on resize
+    const loop = (now: number) => {
+      frame = 0
+      if (!inView || document.hidden || still) return
+      if (now - lastPaint >= minFrameMs) {
+        lastPaint = now
+        draw(now)
+      }
+      frame = requestAnimationFrame(loop)
+    }
+
+    const startLoop = () => {
+      if (!still && inView && !document.hidden && !frame) {
+        last = null
+        frame = requestAnimationFrame(loop)
+      }
+    }
+
+    startLoop()
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = Boolean(entries[0]?.isIntersecting)
+        if (inView) {
+          startLoop()
+        } else if (frame) {
+          cancelAnimationFrame(frame)
+          frame = 0
+        }
+      },
+      { rootMargin: "120px 0px" }
+    )
+    io.observe(canvas)
+
+    const onVis = () => {
+      if (document.hidden && frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      } else {
+        startLoop()
+      }
+    }
+    document.addEventListener("visibilitychange", onVis)
+
     const observer = new ResizeObserver(() => {
-      if (still) draw(performance.now())
+      resize()
+      draw(performance.now())
     })
     observer.observe(canvas)
 
     return () => {
-      cancelAnimationFrame(frame)
+      if (frame) cancelAnimationFrame(frame)
+      io.disconnect()
       observer.disconnect()
+      document.removeEventListener("visibilitychange", onVis)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
     }

@@ -5,6 +5,7 @@ import { SUPPORTED_LANGS, type Lang } from "@/lib/i18n";
 import { SoraKickersApp } from "@/components/SoraKickersApp";
 
 export const dynamic = "force-dynamic";
+export const metadata = { robots: { index: false, follow: false } };
 
 export default async function LangWalletPage({
   params,

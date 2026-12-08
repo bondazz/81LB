@@ -3,12 +3,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { GlassFold } from "@/components/ui/glass-fold";
 import { BitcoinWordmarkInline, Logo81LBInline } from "./BrandInline";
+import type { Lang } from "@/lib/i18n";
 
 interface HistoricalBtcChartProps {
   liveSpotPrice: number | null;
   liveSpreadUsd: number;
   tickDir: "up" | "down" | "flat";
-  lang: "en" | "az" | "ru";
+  lang: Lang;
 }
 
 type ChartRange = "24H" | "1W" | "1M" | "1Y" | "ALL";
@@ -47,7 +48,7 @@ function fmtAxisTick(n: number): string {
 
 function fmtTooltipDate(
   tsSec: number,
-  lang: "en" | "az" | "ru",
+  lang: Lang,
   range: ChartRange,
   isLive?: boolean
 ): string {
@@ -93,7 +94,7 @@ function fmtTooltipDate(
   });
 }
 
-function fmtAxisDate(tsSec: number, lang: "en" | "az" | "ru", range: ChartRange): string {
+function fmtAxisDate(tsSec: number, lang: Lang, range: ChartRange): string {
   const d = new Date(tsSec * 1000);
   const monthsAz = [
     "Yan", "Fev", "Mar", "Apr", "May", "İyn",

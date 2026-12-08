@@ -7,7 +7,8 @@ import {
   SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_URL,
 } from "@/lib/supabase/client";
-import { type Lang, normalizeLang } from "@/lib/i18n";
+import { isSupportedLang, type Lang, normalizeLang } from "@/lib/i18n";
+import { translateText } from "@/lib/translations";
 import {
   deriveRecoveryKeypair,
   generateRecoveryMnemonic,
@@ -24,6 +25,7 @@ import { BitcoinWordmarkInline, Logo81LBInline } from "./BrandInline";
 import ReferralShareStudio from "./ReferralShareStudio";
 import SupportConciergeChat from "./SupportConciergeChat";
 import AskAiIsland from "./AskAiIsland";
+import LanguageCapsule from "./LanguageCapsule";
 
 export interface TermPlanRow {
   code: string;
@@ -437,20 +439,16 @@ export function SoraKickersApp({
   const activePlan = plans[selectedPlanIdx] ?? plans[0];
 
   const t = useCallback(
-    (en: string, az: string, ru?: string) => {
-      if (lang === "az") return az;
-      if (lang === "ru") return ru ?? RU_TEXT[en] ?? en;
-      return en;
-    },
+    (en: string, az: string, ru?: string) => translateText(lang, en, az, ru),
     [lang]
   );
 
-  // Sync view & language cleanly with real URL paths (/en/overview, /az/wallet, /ru/positions, /wallet, etc.)
+  // Sync view & language cleanly with real URL paths (/en/overview, /az/wallet, /de/wallet, etc.)
   useEffect(() => {
     const syncFromPath = (rawPath: string) => {
       const segs = rawPath.toLowerCase().split("/").filter(Boolean);
       let offset = 0;
-      if (segs[0] === "en" || segs[0] === "az" || segs[0] === "ru") {
+      if (isSupportedLang(segs[0])) {
         setLang(segs[0]);
         offset = 1;
       }
@@ -1215,7 +1213,9 @@ export function SoraKickersApp({
   }, [series, spreadUsd, rangeIdx]);
 
   const inWallet = view !== "home";
-  const currentTour = TOUR_STEPS[tourIdx][lang];
+  const tourStepObj = TOUR_STEPS[tourIdx];
+  const currentTour =
+    lang === "az" ? tourStepObj.az : lang === "ru" ? tourStepObj.ru : tourStepObj.en;
 
   return (
     <div className="sk-root">
@@ -1252,25 +1252,29 @@ export function SoraKickersApp({
           </nav>
 
           <div className="sk-actions">
-            <div className="sk-lang" role="group" aria-label="Language switcher">
-              {(["en", "az", "ru"] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={lang === code}
-                  onClick={() => switchLang(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="sk-quiet"
-              onClick={() => openAuthModal("login")}
-            >
-              {profile ? `@${profile.username_display}` : t("Sign in", "Daxil ol")}
-            </button>
+            <LanguageCapsule lang={lang} onSelect={switchLang} direction="down" />
+            {profile ? (
+              <button
+                type="button"
+                className="sk-user-pill"
+                onClick={() => openAuthModal("account")}
+                aria-label="Account profile"
+              >
+                <span className="sk-user-avatar" aria-hidden="true">
+                  {profile.username_display.slice(0, 1)}
+                  <span className="sk-user-avatar-dot" />
+                </span>
+                <span>@{profile.username_display}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="sk-quiet"
+                onClick={() => openAuthModal("login")}
+              >
+                {t("Sign in", "Daxil ol")}
+              </button>
+            )}
             <button
               type="button"
               className="sk-primary sk-sm"
@@ -1846,7 +1850,8 @@ export function SoraKickersApp({
               <div className="sk-tour-shell">
                 <div className="sk-tourChoices" role="tablist" aria-label={t("Wallet features", "Cüzdan xüsusiyyətləri")}>
                   {TOUR_STEPS.map((step, idx) => {
-                    const [label, desc] = step[lang];
+                    const [label, desc] =
+                      lang === "az" ? step.az : lang === "ru" ? step.ru : step.en;
                     const active = idx === tourIdx;
                     return (
                       <button
@@ -1892,10 +1897,10 @@ export function SoraKickersApp({
                         src={step.videoSrc}
                         muted
                         playsInline
-                        preload="auto"
+                        preload={active ? "auto" : "metadata"}
                         disablePictureInPicture
                         controlsList="nodownload noplaybackrate noremoteplayback"
-                        aria-label={step[lang][0]}
+                        aria-label={(lang === "az" ? step.az : lang === "ru" ? step.ru : step.en)[0]}
                         className={`sk-stage-video${active ? " sk-stage-video-active" : ""}`}
                         onLoadedMetadata={(e) => {
                           const v = e.currentTarget;
@@ -2977,16 +2982,7 @@ export function SoraKickersApp({
                   {profile ? `@${profile.username_display}` : t("Sign in / Register", "Daxil ol / Qeydiyyat")}
                 </button>
                 <div className="sk-footer-lang">
-                  {(["en", "az", "ru"] as const).map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      aria-pressed={lang === code}
-                      onClick={() => switchLang(code)}
-                    >
-                      {code.toUpperCase()}
-                    </button>
-                  ))}
+                  <LanguageCapsule lang={lang} onSelect={switchLang} direction="up" />
                 </div>
               </div>
             </div>
@@ -3044,10 +3040,48 @@ export function SoraKickersApp({
                 </div>
 
                 {authMode === "account" && profile && (
-                  <div style={{ marginTop: 12 }}>
-                    <p>{t("Signed in account", "Aktiv hesab")}</p>
-                    <strong style={{ fontSize: 18 }}>@{profile.username_display}</strong>
-                    <div style={{ marginTop: 18 }}>
+                  <div>
+                    <div className="sk-acct-card">
+                      <div className="sk-acct-avatar-lg" aria-hidden="true">
+                        {profile.username_display.slice(0, 1)}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div className="sk-caps" style={{ marginBottom: 3 }}>
+                          {t("Signed in account", "Aktiv hesab")}
+                        </div>
+                        <strong style={{ fontSize: 19, display: "block" }}>
+                          @{profile.username_display}
+                        </strong>
+                        <small style={{ color: "rgba(212,216,224,0.72)", fontSize: 12 }}>
+                          {t("Invite code", "Dəvət kodu")}: {profile.referral_code}
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="sk-metric">
+                      <span>{t("Available BTC", "Sərbəst BTC")}</span>
+                      <b>{fmtBtc(profile.available_sats)} BTC</b>
+                    </div>
+                    <div className="sk-metric">
+                      <span>{t("Locked BTC", "Kilidli BTC")}</span>
+                      <b>{fmtBtc(profile.locked_sats)} BTC</b>
+                    </div>
+                    <div className="sk-metric">
+                      <span>{t("Settled USD earnings", "Çıxarıla bilən USD gəlir")}</span>
+                      <b>{fmtMoney(profile.settled_usd_micro / 1e6)}</b>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 18 }}>
+                      <button
+                        type="button"
+                        className="sk-primary"
+                        onClick={() => {
+                          setModal(null);
+                          openView("wallet");
+                        }}
+                      >
+                        {t("Open wallet", "Cüzdanı aç")}
+                      </button>
                       <button type="button" className="sk-outline" onClick={handleSignOut}>
                         {t("Sign out", "Çıxış")}
                       </button>

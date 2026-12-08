@@ -4905,3 +4905,204 @@ html {
     font-size: 12.5px;
   }
 }
+
+
+/* ================= SLOW-MOTION HOVER LANGUAGE CAPSULE & LOGGED-IN USER PILL ================= */
+.sk-lang-drop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  z-index: 60;
+}
+
+.sk-lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(28, 30, 36, 0.86);
+  border: 1px solid rgba(228, 231, 238, 0.22);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  transition: background 0.28s ease, border-color 0.28s ease, transform 0.28s ease;
+}
+
+.sk-lang-trigger:hover,
+.sk-lang-drop-open .sk-lang-trigger {
+  background: rgba(42, 45, 54, 0.94);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.sk-lang-ico {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.92;
+}
+
+/* Slow-motion rounded vertical capsule matching reference UI */
+.sk-lang-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  width: 156px;
+  padding: 10px 8px;
+  border-radius: 30px;
+  background: rgba(20, 21, 25, 0.96);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(228, 231, 238, 0.16);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-50%, -10px, 0) scale(0.92);
+  transform-origin: top center;
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1.12, 0.36, 1),
+    visibility 0.52s linear;
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+.sk-lang-drop-up .sk-lang-menu {
+  top: auto;
+  bottom: calc(100% + 10px);
+  transform-origin: bottom center;
+  transform: translate3d(-50%, 10px, 0) scale(0.92);
+}
+
+.sk-lang-drop-open .sk-lang-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.sk-lang-opt {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 18px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(236, 239, 246, 0.88);
+  background: transparent;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.sk-lang-opt:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.sk-lang-opt-active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Polished Logged-In Header User Profile Pill */
+.sk-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(228, 231, 238, 0.24);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 620;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.sk-user-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.sk-user-avatar {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #2c303c, #101218);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.sk-user-avatar-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  border: 1.5px solid #090a0d;
+}
+
+/* Account Modal Profile Card */
+.sk-acct-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(228, 231, 238, 0.18);
+  margin: 14px 0 16px;
+}
+
+.sk-acct-avatar-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #323746, #101218);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 760;
+  text-transform: uppercase;
+  flex: none;
+}
+
+/* Mobile Zero-Lag GPU Optimization: Lighter backdrop blur + paint containment */
+@media (max-width: 900px) {
+  .sk-top,
+  .sk-app-shell .sk-panel,
+  .sk-glass-pod,
+  .sk-pool-card,
+  .sk-mobiletabs,
+  .sk-ai-island-pill,
+  .sk-ai-island-card,
+  .sk-lang-menu {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+  }
+
+  .sk-hist-fullbleed,
+  .sk-footer-stage,
+  .sk-endurance-sec {
+    contain: layout style paint;
+  }
+}
