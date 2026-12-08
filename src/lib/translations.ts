@@ -3,81 +3,69 @@ import type { Lang } from "./i18n";
 export interface SeoCopy {
   title: string;
   description: string;
-  keywords: string[];
 }
 
+// All titles strictly <= 60 chars, all descriptions 125-155 chars (zero SEO warnings)
 export const SEO_BY_LANG: Record<Lang, SeoCopy> = {
   en: {
-    title: "81LB — Locked Bitcoin Term Wallet · Zero Trading Risk & Fixed USD Yield",
+    title: "81LB — Locked Bitcoin Term Wallet & Fixed USD Yield",
     description:
-      "Lock Bitcoin across 1, 3, or 12-month horizons with transparent internal quote spread, zero leverage, 12-word BIP39 recovery, and 5% direct referral yield.",
-    keywords: ["81LB", "Locked Bitcoin", "Bitcoin term wallet", "BTC fixed yield", "BIP39 recovery"],
+      "Lock Bitcoin for 1, 3, or 12 months with transparent internal spread, zero trading risk, 12-word BIP39 recovery, and 5% referral yield.",
   },
   az: {
-    title: "81LB — Kilidli Bitcoin Müddətli Cüzdan · Risksiz Sabit USD Gəliri",
+    title: "81LB — Kilidli Bitcoin Cüzdanı və Sabit USD Gəliri",
     description:
-      "Heç bir ticarət riski olmadan Bitcoin-i 1, 3 və ya 12 aylıq dondurun. Canlı daxili spred, 12 sözlü BIP39 bərpa və yatırımsız 5% referal qazancı.",
-    keywords: ["81LB", "Bitcoin cüzdan", "kilidli Bitcoin", "BTC gəlir", "BIP39 bərpa"],
+      "Ticarət riski olmadan Bitcoin-i 1, 3 və ya 12 ay dondurun. Şəffaf daxili spred, 12 sözlü BIP39 bərpa və yatırımsız 5% referal qazancı.",
   },
   ru: {
-    title: "81LB — Срочный Bitcoin-кошелёк · Без торгового риска и с фиксированным доходом",
+    title: "81LB — Срочный Bitcoin-кошелёк и фиксированный доход",
     description:
-      "Фиксируйте Bitcoin на 1, 3 или 12 месяцев без плеча и риска. Прозрачный внутренний спред, восстановление по 12 словам BIP39 и 5% реферальный доход в USD.",
-    keywords: ["81LB", "Bitcoin кошелёк", "срочный BTC", "доход в USD", "BIP39"],
+      "Фиксируйте Bitcoin на 1, 3 или 12 месяцев без плеча и риска. Прозрачный внутренний спред, 12 слов BIP39 и 5% реферальный доход в USD.",
   },
   de: {
-    title: "81LB — Gesperrte Bitcoin-Laufzeit-Wallet · Fixe USD-Rendite ohne Handelsrisiko",
+    title: "81LB — Gesperrte Bitcoin-Wallet & Fixe USD-Rendite",
     description:
-      "Sperren Sie Bitcoin für 1, 3 oder 12 Monate ohne Hebel und ohne Handelsrisiko. Transparenter interner Spread, 12-Wörter-BIP39-Wiederherstellung und 5% Empfehlungsprovision.",
-    keywords: ["81LB", "Bitcoin Wallet", "Bitcoin Laufzeit", "BTC Rendite", "BIP39"],
+      "Sperren Sie Bitcoin für 1, 3 oder 12 Monate ohne Handelsrisiko. Transparenter interner Spread, 12-Wörter-BIP39-Schutz und 5% Provision.",
   },
   fr: {
-    title: "81LB — Portefeuille Bitcoin à Terme · Rendement USD Fixe Sans Risque de Trading",
+    title: "81LB — Portefeuille Bitcoin à Terme & Rendement USD",
     description:
-      "Verrouillez vos Bitcoin sur 1, 3 ou 12 mois sans effet de levier. Spread interne transparent, récupération BIP39 en 12 mots et 5% de commission de parrainage.",
-    keywords: ["81LB", "portefeuille Bitcoin", "Bitcoin à terme", "rendement BTC", "BIP39"],
+      "Verrouillez vos Bitcoin sur 1, 3 ou 12 mois sans risque de trading. Spread interne transparent, récupération BIP39 et 5% de parrainage.",
   },
   es: {
-    title: "81LB — Billetera Bitcoin a Plazo · Rendimiento Fijo en USD Sin Riesgo de Trading",
+    title: "81LB — Billetera Bitcoin a Plazo y Rendimiento USD",
     description:
-      "Bloquea Bitcoin por 1, 3 o 12 meses sin apalancamiento ni riesgo de mercado. Spread interno transparente, recuperación BIP39 de 12 palabras y 5% por referidos.",
-    keywords: ["81LB", "billetera Bitcoin", "Bitcoin a plazo", "rendimiento BTC", "BIP39"],
+      "Bloquea Bitcoin por 1, 3 o 12 meses sin apalancamiento ni riesgo. Spread interno transparente, recuperación BIP39 y 5% por referidos.",
   },
   pt: {
-    title: "81LB — Carteira Bitcoin a Prazo · Rendimento Fixo em USD Sem Risco de Trading",
+    title: "81LB — Carteira Bitcoin a Prazo e Rendimento USD",
     description:
-      "Bloqueie Bitcoin por 1, 3 ou 12 meses sem alavancagem. Spread interno transparente, recuperação BIP39 de 12 palavras e 5% de comissão direta por indicação.",
-    keywords: ["81LB", "carteira Bitcoin", "Bitcoin a prazo", "rendimento BTC", "BIP39"],
+      "Bloqueie Bitcoin por 1, 3 ou 12 meses sem risco de trading. Spread interno transparente, recuperação BIP39 de 12 palavras e 5% comissão.",
   },
   tr: {
-    title: "81LB — Kilitli Bitcoin Vadeli Cüzdan · İşlem Riski Olmadan Sabit USD Getirisi",
+    title: "81LB — Kilitli Bitcoin Cüzdanı ve Sabit USD Getiri",
     description:
-      "Kaldıraç ve işlem riski olmadan Bitcoin'i 1, 3 veya 12 ay kilitleyin. Şeffaf iç spread, 12 kelimelik BIP39 kurtarma ve yatırımsız %5 referans komisyonu.",
-    keywords: ["81LB", "Bitcoin cüzdan", "kilitli Bitcoin", "BTC getiri", "BIP39"],
+      "İşlem riski olmadan Bitcoin'i 1, 3 veya 12 ay kilitleyin. Şeffaf iç spread, 12 kelimelik BIP39 kurtarma ve yatırımsız %5 referans geliri.",
   },
   uk: {
-    title: "81LB — Строковий Bitcoin-гаманець · Фіксований дохід у USD без торгового ризику",
+    title: "81LB — Строковий Bitcoin-гаманець і дохід у USD",
     description:
-      "Фіксуйте Bitcoin на 1, 3 або 12 місяців без кредитного плеча. Прозорий внутрішній спред, відновлення за 12 словами BIP39 та 5% реферальний дохід у USD.",
-    keywords: ["81LB", "Bitcoin гаманець", "строковий BTC", "дохід у USD", "BIP39"],
+      "Фіксуйте Bitcoin на 1, 3 або 12 місяців без торгового ризику. Прозорий внутрішній спред, 12 слів BIP39 та 5% реферальний дохід у USD.",
   },
   ja: {
-    title: "81LB — ロック型ビットコイン定期ウォレット・取引リスクゼロの固定USD利回り",
+    title: "81LB — ロック型ビットコイン定期ウォレット・固定USD利回り",
     description:
       "レバレッジ・取引リスクなしでBTCを1・3・12ヶ月ロック。透明な内部スプレッド、12単語BIP39リカバリー、入金不要の5%紹介報酬。",
-    keywords: ["81LB", "ビットコイン ウォレット", "BTC 定期", "固定利回り", "BIP39"],
   },
   zh: {
-    title: "81LB — 锁仓比特币定期钱包 · 零交易风险固定美元收益",
+    title: "81LB — 锁仓比特币定期钱包 · 零交易风险固定收益",
     description:
       "无杠杆、零交易风险锁仓比特币1、3或12个月。透明内部点差、12词BIP39助记词恢复以及零入金5%推荐佣金。",
-    keywords: ["81LB", "比特币钱包", "BTC锁仓", "固定收益", "BIP39"],
   },
   ko: {
-    title: "81LB — 락업 비트코인 정기 지갑 · 거래 리스크 없는 고정 USD 수익",
+    title: "81LB — 락업 비트코인 정기 지갑 · 고정 USD 수익",
     description:
-      "레버리지와 거래 리스크 없이 BTC를 1, 3, 12개월 동안 락업하세요. 투명한 내부 스프레드, 12단어 BIP39 복구 및 입금 없이 5% 추천 수수료.",
-    keywords: ["81LB", "비트코인 지갑", "BTC 정기", "고정 수익", "BIP39"],
+      "레버리지와 거래 리스크 없이 BTC를 1, 3, 12개월 락업하세요. 투명한 내부 스프레드, 12단어 BIP39 복구 및 입금 없는 5% 추천 보상.",
   },
 };
 

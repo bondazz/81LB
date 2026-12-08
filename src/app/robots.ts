@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SUPPORTED_LANGS } from "@/lib/i18n";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://81-lb.vercel.app";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   const disallow: string[] = [

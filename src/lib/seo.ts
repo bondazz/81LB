@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { SUPPORTED_LANGS } from "@/lib/i18n";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://81lb.com";
 
 export const SITE_NAME = "81LB";
-export const SITE_TITLE = "81LB — Locked Bitcoin Term Wallet";
+export const SITE_TITLE = "81LB — Locked Bitcoin Term Wallet & Fixed USD Yield";
 export const SITE_DESCRIPTION =
-  "8 (Continuity) · 1 (Single Asset — Bitcoin) · LB (Locked Bitcoin). Choose a fixed Bitcoin term (Monthly, Quarterly, Annual), preview your internal BTC valuation and commission upfront, and protect your account with 12-word cryptographic recovery.";
+  "Lock Bitcoin for 1, 3, or 12 months with transparent internal spread, zero trading risk, 12-word BIP39 recovery, and 5% referral yield.";
 
 export const FAQ_ITEMS = [
   {
@@ -48,48 +49,39 @@ export const FAQ_ITEMS = [
 ] as const;
 
 export function buildRootMetadata(): Metadata {
+  const languages: Record<string, string> = { "x-default": `${SITE_URL}/en` };
+  for (const code of SUPPORTED_LANGS) {
+    languages[code] = `${SITE_URL}/${code}`;
+  }
+
   return {
     metadataBase: new URL(SITE_URL),
     title: {
       default: SITE_TITLE,
-      template: `%s · ${SITE_NAME}`,
+      template: "%s",
     },
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
-    keywords: [
-      "81LB",
-      "Locked Bitcoin",
-      "Bitcoin term wallet",
-      "BTC term plans",
-      "single asset Bitcoin wallet",
-      "12-word recovery wallet",
-      "Kilidli Bitcoin",
-      "Bitcoin müddətli cüzdan",
-    ],
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
     alternates: {
-      canonical: "/",
-      languages: {
-        en: "/",
-        az: "/?lang=az",
-      },
+      canonical: SITE_URL,
+      languages,
     },
     openGraph: {
       type: "website",
       locale: "en_US",
-      alternateLocale: ["az_AZ"],
       url: SITE_URL,
       siteName: SITE_NAME,
       title: SITE_TITLE,
       description: SITE_DESCRIPTION,
       images: [
         {
-          url: "/media/hero-cards.webp",
+          url: `${SITE_URL}/media/hero-cards.webp`,
           width: 1200,
           height: 630,
-          alt: "81LB Locked Bitcoin virtual wallet cards",
+          alt: "81LB Locked Bitcoin Term Wallet",
         },
       ],
     },
@@ -97,7 +89,7 @@ export function buildRootMetadata(): Metadata {
       card: "summary_large_image",
       title: SITE_TITLE,
       description: SITE_DESCRIPTION,
-      images: ["/media/hero-cards.webp"],
+      images: [`${SITE_URL}/media/hero-cards.webp`],
     },
     robots: {
       index: true,

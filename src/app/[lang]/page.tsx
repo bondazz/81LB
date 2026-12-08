@@ -4,13 +4,12 @@ import { notFound } from "next/navigation";
 import { getInitialAppData } from "@/lib/landing-data";
 import { LANG_META, SUPPORTED_LANGS, isSupportedLang, type Lang } from "@/lib/i18n";
 import { SEO_BY_LANG } from "@/lib/translations";
+import { SITE_URL } from "@/lib/seo";
 import { isTodayBakuAdminSlug } from "@/lib/admin-route";
 import { SoraKickersApp } from "@/components/SoraKickersApp";
 import { AdminConsole } from "@/components/AdminConsole";
 
 export const dynamic = "force-dynamic";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://81-lb.vercel.app";
 
 export async function generateMetadata({
   params,
@@ -21,7 +20,7 @@ export async function generateMetadata({
 
   if (isTodayBakuAdminSlug(lang)) {
     return {
-      title: "81LB Command Center",
+      title: { absolute: "81LB Command Center" },
       robots: { index: false, follow: false, nocache: true },
     };
   }
@@ -32,31 +31,42 @@ export async function generateMetadata({
 
   const seo = SEO_BY_LANG[lang];
   const meta = LANG_META[lang];
+  const pageUrl = `${SITE_URL}/${lang}`;
+  const ogImage = `${SITE_URL}/media/hero-cards.webp`;
+
   const languages: Record<string, string> = { "x-default": `${SITE_URL}/en` };
   for (const code of SUPPORTED_LANGS) {
     languages[code] = `${SITE_URL}/${code}`;
   }
 
   return {
-    title: seo.title,
+    title: { absolute: seo.title },
     description: seo.description,
-    keywords: seo.keywords,
     alternates: {
-      canonical: `${SITE_URL}/${lang}`,
+      canonical: pageUrl,
       languages,
     },
     openGraph: {
       type: "website",
       locale: meta.ogLocale,
-      url: `${SITE_URL}/${lang}`,
+      url: pageUrl,
       siteName: "81LB",
       title: seo.title,
       description: seo.description,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: seo.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: seo.title,
       description: seo.description,
+      images: [ogImage],
     },
     robots: {
       index: true,
@@ -72,7 +82,6 @@ export default async function LangHomeOrAdminPage({
 }) {
   const { lang } = await params;
 
-  // Dynamic Baku-time Admin Portal: /adminDDMMYY (e.g. /admin081226)
   if (isTodayBakuAdminSlug(lang)) {
     return <AdminConsole initialTab="overview" />;
   }

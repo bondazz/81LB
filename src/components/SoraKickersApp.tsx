@@ -8,7 +8,7 @@ import {
   SUPABASE_URL,
 } from "@/lib/supabase/client";
 import { isSupportedLang, type Lang, normalizeLang } from "@/lib/i18n";
-import { translateText } from "@/lib/translations";
+import { SEO_BY_LANG, translateText } from "@/lib/translations";
 import {
   deriveRecoveryKeypair,
   generateRecoveryMnemonic,
@@ -467,6 +467,39 @@ export function SoraKickersApp({
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [pathname]);
+
+  // Keep <html lang>, <title>, canonical, description, and OG tags 100% in sync after instant client language switches
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = lang;
+    const seo = SEO_BY_LANG[lang] ?? SEO_BY_LANG.en;
+    document.title = seo.title;
+
+    const origin = window.location.origin;
+    const currentCanonical =
+      view === "home"
+        ? window.location.pathname === "/"
+          ? origin
+          : `${origin}/${lang}`
+        : `${origin}${window.location.pathname}`;
+
+    const canonEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonEl) canonEl.href = currentCanonical;
+
+    const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (descEl) descEl.content = seo.description;
+
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = seo.title;
+    const ogDesc = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (ogDesc) ogDesc.content = seo.description;
+    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = currentCanonical;
+    const twTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
+    if (twTitle) twTitle.content = seo.title;
+    const twDesc = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
+    if (twDesc) twDesc.content = seo.description;
+  }, [lang, view]);
 
   // Load chart series + initial spot from server route
   const loadMarket = useCallback(async (rIdx: 0 | 1 | 2) => {
