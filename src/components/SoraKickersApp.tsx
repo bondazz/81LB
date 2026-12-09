@@ -26,6 +26,7 @@ import ReferralShareStudio from "./ReferralShareStudio";
 import SupportConciergeChat from "./SupportConciergeChat";
 import AskAiIsland from "./AskAiIsland";
 import LanguageCapsule from "./LanguageCapsule";
+import TrafficTracker from "./TrafficTracker";
 
 export interface TermPlanRow {
   code: string;
@@ -1252,6 +1253,7 @@ export function SoraKickersApp({
 
   return (
     <div className="sk-root">
+      <TrafficTracker lang={lang} view={view} />
       <RealGlassFilter />
       {/* Sticky Header */}
       <header className="sk-top">

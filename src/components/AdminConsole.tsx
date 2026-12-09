@@ -5,8 +5,12 @@ import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { GlassFold } from "@/components/ui/glass-fold";
 import AdminSupportInbox from "@/components/AdminSupportInbox";
+import AdminTrafficPanel, {
+  TrafficKpiStrip,
+  type TrafficStatsData,
+} from "@/components/AdminTrafficPanel";
 
-type AdminTab = "overview" | "payouts" | "support" | "users" | "deposits" | "positions" | "activity";
+type AdminTab = "overview" | "traffic" | "payouts" | "support" | "users" | "deposits" | "positions" | "activity";
 
 interface ProfileItem {
   id: string;
@@ -136,6 +140,7 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
   const [plans, setPlans] = useState<TermPlanItem[]>([]);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [supportUnread, setSupportUnread] = useState(0);
+  const [trafficStats, setTrafficStats] = useState<TrafficStatsData | null>(null);
 
   // Filters & UI state
   const [userSearch, setUserSearch] = useState("");
@@ -324,9 +329,26 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
     }
   }, [supabase]);
 
+  const loadTraffic = useCallback(async () => {
+    const { data } = await supabase.rpc("admin_get_traffic_stats");
+    if (data && typeof data === "object") {
+      setTrafficStats(data as TrafficStatsData);
+    }
+  }, [supabase]);
+
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  // Auto-refresh live traffic counter every 10 seconds while Admin Console is open
+  useEffect(() => {
+    if (!isAdmin) return;
+    loadTraffic();
+    const timer = setInterval(() => {
+      if (!document.hidden) loadTraffic();
+    }, 10_000);
+    return () => clearInterval(timer);
+  }, [isAdmin, loadTraffic]);
 
   // Lookup maps
   const userById = useMemo(() => {
@@ -552,6 +574,11 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
   const navItems: Array<{ id: AdminTab; label: string; count?: number; alert?: boolean }> = [
     { id: "overview", label: "Overview" },
     {
+      id: "traffic",
+      label: "Live Traffic",
+      count: trafficStats?.live_online,
+    },
+    {
       id: "payouts",
       label: "Payouts (Manual)",
       count: kpis.pendingWdCount,
@@ -702,6 +729,10 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
             {/* ================= OVERVIEW TAB ================= */}
             {tab === "overview" && (
               <>
+                <TrafficKpiStrip
+                  stats={trafficStats}
+                  onOpenFullTab={() => setTab("traffic")}
+                />
                 <div className="adm-kpi-grid">
                   <div className="adm-kpi">
                     <div className="adm-kpi-label">Total BTC Liabilities (Available + Locked)</div>
@@ -861,6 +892,11 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
                   </div>
                 </section>
               </>
+            )}
+
+            {/* ================= LIVE TRAFFIC TAB ================= */}
+            {tab === "traffic" && (
+              <AdminTrafficPanel stats={trafficStats} onRefresh={loadTraffic} />
             )}
 
             {/* ================= PAYOUTS TAB ================= */}
