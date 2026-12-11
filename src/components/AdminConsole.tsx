@@ -10,7 +10,7 @@ import AdminTrafficPanel, {
   type TrafficStatsData,
 } from "@/components/AdminTrafficPanel";
 
-type AdminTab = "overview" | "traffic" | "payouts" | "support" | "users" | "deposits" | "positions" | "activity";
+type AdminTab = "overview" | "traffic" | "payouts" | "gifts" | "support" | "users" | "deposits" | "positions" | "activity";
 
 interface ProfileItem {
   id: string;
@@ -161,6 +161,12 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
   const [adjAmount, setAdjAmount] = useState("");
   const [adjReason, setAdjReason] = useState("");
   const [adjBusy, setAdjBusy] = useState(false);
+
+  // Gift BTC form state
+  const [giftUserId, setGiftUserId] = useState("");
+  const [giftBtcStr, setGiftBtcStr] = useState("0.01");
+  const [giftNote, setGiftNote] = useState("81LB VIP BTC Gift");
+  const [giftBusy, setGiftBusy] = useState(false);
 
   // Term Plan inline editor & Pool Capacity editor
   const [planDrafts, setPlanDrafts] = useState<Record<string, { ratePct: string; spreadUsd: string; active: boolean }>>({});
@@ -522,6 +528,45 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
     }
   }
 
+  async function handleSendBtcGift(e: React.FormEvent) {
+    e.preventDefault();
+    if (!giftUserId) {
+      notify("err", "Select a recipient user.");
+      return;
+    }
+    const num = Number(giftBtcStr.replace(",", "."));
+    if (!Number.isFinite(num) || num <= 0) {
+      notify("err", "Enter a positive BTC amount.");
+      return;
+    }
+    const sats = Math.round(num * 1e8);
+    if (sats <= 0) {
+      notify("err", "Amount is too small.");
+      return;
+    }
+    setGiftBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_gift_btc", {
+        p_target_user_id: giftUserId,
+        p_sats: sats,
+        p_note: giftNote.trim() || "81LB VIP BTC Gift",
+      });
+      if (error) {
+        notify("err", error.message);
+        return;
+      }
+      const targetName =
+        (data as { username?: string } | null)?.username ||
+        userById.get(giftUserId)?.username_display ||
+        "user";
+      notify("ok", `Gifted +${num} BTC to @${targetName} successfully.`);
+      setGiftBtcStr("0.01");
+      await loadAll();
+    } finally {
+      setGiftBusy(false);
+    }
+  }
+
   async function handleSavePlan(code: string) {
     const d = planDrafts[code];
     if (!d) return;
@@ -583,6 +628,11 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
       label: "Payouts (Manual)",
       count: kpis.pendingWdCount,
       alert: kpis.pendingWdCount > 0,
+    },
+    {
+      id: "gifts",
+      label: "Gift BTC",
+      count: activities.filter((a) => a.event_type === "BTC_GIFT").length || undefined,
     },
     {
       id: "support",
@@ -1072,6 +1122,124 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
               </>
             )}
 
+            {/* ================= GIFT BTC TAB ================= */}
+            {tab === "gifts" && (
+              <div style={{ display: "grid", gap: 18 }}>
+                <section className="adm-card">
+                  <div className="adm-card-head">
+                    <div>
+                      <h2>Gift BTC to User</h2>
+                      <p style={{ fontSize: 13, color: "rgba(212, 216, 224, 0.76)", marginTop: 4 }}>
+                        Credit BTC directly to any user&apos;s available balance. Logged permanently in both Admin Audit and User Activity.
+                      </p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleSendBtcGift} style={{ display: "grid", gap: 14, maxWidth: 560 }}>
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, color: "rgba(228, 231, 238, 0.86)" }}>
+                      <span>Recipient user</span>
+                      <select
+                        className="adm-select"
+                        required
+                        value={giftUserId}
+                        onChange={(e) => setGiftUserId(e.target.value)}
+                      >
+                        <option value="">Select user…</option>
+                        {profiles.map((u) => (
+                          <option key={u.id} value={u.id}>
+                            @{u.username_display} — {fmtBtc(u.available_sats)} BTC avail
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, color: "rgba(228, 231, 238, 0.86)" }}>
+                      <span>BTC gift amount</span>
+                      <input
+                        className="adm-input"
+                        required
+                        inputMode="decimal"
+                        value={giftBtcStr}
+                        onChange={(e) => setGiftBtcStr(e.target.value)}
+                        placeholder="0.01"
+                      />
+                    </label>
+
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {["0.001", "0.005", "0.01", "0.05", "0.1", "0.5", "1"].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          className={giftBtcStr === preset ? "adm-btn-dark" : "adm-btn-outline"}
+                          onClick={() => setGiftBtcStr(preset)}
+                        >
+                          {preset} BTC
+                        </button>
+                      ))}
+                    </div>
+
+                    {btcSpot > 0 && Number(giftBtcStr.replace(",", ".")) > 0 && (
+                      <div style={{ fontSize: 13, color: "#6ee7b7" }} className="tabular-nums">
+                        Estimated value: ≈ {fmtUsd(Number(giftBtcStr.replace(",", ".")) * btcSpot)}
+                      </div>
+                    )}
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, color: "rgba(228, 231, 238, 0.86)" }}>
+                      <span>Gift note (visible to user)</span>
+                      <input
+                        className="adm-input"
+                        value={giftNote}
+                        onChange={(e) => setGiftNote(e.target.value)}
+                        placeholder="e.g. 81LB VIP Welcome Gift"
+                      />
+                    </label>
+
+                    <div>
+                      <button type="submit" className="adm-btn-dark" disabled={giftBusy} style={{ padding: "11px 22px" }}>
+                        {giftBusy ? "Sending BTC Gift…" : "Send BTC Gift"}
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                <section className="adm-card">
+                  <div className="adm-card-head">
+                    <h2>Recent BTC Gifts Sent</h2>
+                  </div>
+                  {activities.filter((a) => a.event_type === "BTC_GIFT").length === 0 ? (
+                    <p style={{ fontSize: 13, color: "rgba(212, 216, 224, 0.74)" }}>No BTC gifts sent yet.</p>
+                  ) : (
+                    <div className="adm-table-wrap">
+                      <table className="adm-table">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Recipient</th>
+                            <th>Amount</th>
+                            <th>Note</th>
+                          </tr>
+                        </thead>
+                        <tbody className="tabular-nums">
+                          {activities
+                            .filter((a) => a.event_type === "BTC_GIFT")
+                            .map((g) => (
+                              <tr key={g.id}>
+                                <td style={{ whiteSpace: "nowrap", color: "rgba(212, 216, 224, 0.76)" }}>
+                                  {fmtDateTime(g.created_at)}
+                                </td>
+                                <td><strong>@{userById.get(g.user_id)?.username_display ?? "—"}</strong></td>
+                                <td style={{ color: "#6ee7b7" }}><strong>{g.amount_display}</strong></td>
+                                <td style={{ color: "rgba(212, 216, 224, 0.78)" }}>{g.detail}</td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
             {/* ================= USERS TAB ================= */}
             {tab === "users" && (
               <section className="adm-card">
@@ -1132,6 +1300,16 @@ export function AdminConsole({ initialTab = "overview" }: { initialTab?: AdminTa
                             <td>{fmtUsd(u.settled_usd_micro / 1e6)}</td>
                             <td>
                               <div style={{ display: "flex", gap: 6 }}>
+                                <button
+                                  type="button"
+                                  className="adm-btn-dark"
+                                  onClick={() => {
+                                    setGiftUserId(u.id);
+                                    setTab("gifts");
+                                  }}
+                                >
+                                  Gift BTC
+                                </button>
                                 <button
                                   type="button"
                                   className="adm-btn-outline"

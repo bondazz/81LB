@@ -5161,3 +5161,94 @@ html {
     contain: layout style paint;
   }
 }
+
+
+/* ================= LIVE REAL-TIME POSITION EARNINGS COUNTER ================= */
+.sk-live-pos-box {
+  margin: 10px 0 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(228, 231, 238, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.sk-live-pos-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sk-live-pos-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 10.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.1em;
+  color: rgba(216, 220, 230, 0.8);
+}
+
+.sk-live-pos-rate {
+  font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #6ee7b7;
+}
+
+.sk-live-pos-num-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0 12px;
+}
+
+.sk-live-pos-val {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.sk-live-pos-main {
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 780;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.sk-live-pos-micro {
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 600;
+  color: rgba(212, 216, 226, 0.62);
+  margin-left: 1px;
+}
+
+.sk-live-pos-target {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(212, 216, 224, 0.72);
+}
+
+.sk-live-pos-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.sk-live-pos-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9ca3af 0%, #ffffff 100%);
+  transition: width 0.25s linear;
+}
+
+.sk-live-pos-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  font: 500 11.5px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: rgba(212, 216, 224, 0.74);
+}

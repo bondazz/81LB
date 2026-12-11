@@ -27,6 +27,7 @@ import SupportConciergeChat from "./SupportConciergeChat";
 import AskAiIsland from "./AskAiIsland";
 import LanguageCapsule from "./LanguageCapsule";
 import TrafficTracker from "./TrafficTracker";
+import LivePositionCounter from "./LivePositionCounter";
 
 export interface TermPlanRow {
   code: string;
@@ -2376,14 +2377,7 @@ export function SoraKickersApp({
                     ) : (
                       <div style={{ marginTop: 12 }}>
                         {positions.map((pos) => {
-                          const startMs = new Date(pos.started_at).getTime();
-                          const endMs = new Date(pos.matures_at).getTime();
-                          const elapsed =
-                            pos.status === "MATURED"
-                              ? 1
-                              : Math.min(1, Math.max(0, (nowTick - startMs) / Math.max(1, endMs - startMs)));
                           const projectedUsd = pos.projected_earnings_usd_micro / 1e6;
-                          const accruedUsd = projectedUsd * elapsed;
                           return (
                             <div
                               key={pos.id}
@@ -2406,6 +2400,15 @@ export function SoraKickersApp({
                                   {pos.status === "MATURED" ? t("Matured", "Bitib") : t("Active", "Aktiv")}
                                 </span>
                               </div>
+
+                              <LivePositionCounter
+                                startedAt={pos.started_at}
+                                maturesAt={pos.matures_at}
+                                projectedUsd={projectedUsd}
+                                status={pos.status}
+                                t={t}
+                              />
+
                               <div className="sk-metric">
                                 <span>{t("Opening quote", "Açılış kotirovkası")}</span>
                                 <b>{fmtMoney(pos.internal_price_usd_micro / 1e6)}</b>
@@ -2413,12 +2416,6 @@ export function SoraKickersApp({
                               <div className="sk-metric">
                                 <span>{t("Effective term rate", "Tətbiq olunan faiz")}</span>
                                 <b>+{(pos.effective_rate_bps / 100).toFixed(2)}%</b>
-                              </div>
-                              <div className="sk-metric">
-                                <span>{t("Accrued commission", "Hesablanmış gəlir")}</span>
-                                <b>
-                                  {fmtMoney(accruedUsd)} / {fmtMoney(projectedUsd)}
-                                </b>
                               </div>
                             </div>
                           );
