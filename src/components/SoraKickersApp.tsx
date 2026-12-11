@@ -861,6 +861,15 @@ export function SoraKickersApp({
     setModal("auth");
   }
 
+  // "Open wallet" CTA: if not signed in, open Registration directly; once signed in, jump to /overview
+  function handleOpenWalletClick() {
+    if (profile) {
+      openView("overview");
+    } else {
+      openAuthModal("register");
+    }
+  }
+
   // Position builder math
   const parsedBtc = Number(btcAmountStr.replace(",", "."));
   const isBtcValid =
@@ -895,9 +904,11 @@ export function SoraKickersApp({
       await loadWalletFromSupabase();
       if (pendingAfterAuth) {
         setPendingAfterAuth(false);
+        openView("overview");
         setModal("review");
       } else {
         setModal(null);
+        openView("overview");
       }
     } finally {
       setModalBusy(false);
@@ -993,9 +1004,11 @@ export function SoraKickersApp({
       await loadWalletFromSupabase();
       if (pendingAfterAuth) {
         setPendingAfterAuth(false);
+        openView("overview");
         setModal("review");
       } else {
         setModal(null);
+        openView("overview");
       }
     } finally {
       setModalBusy(false);
@@ -1316,7 +1329,7 @@ export function SoraKickersApp({
               <button
                 type="button"
                 className="sk-primary sk-sm sk-header-cta"
-                onClick={() => openView("overview")}
+                onClick={handleOpenWalletClick}
               >
                 {t("Open wallet", "Cüzdanı aç")}
               </button>
@@ -1415,7 +1428,7 @@ export function SoraKickersApp({
                     <button
                       type="button"
                       className="sk-primary sk-hero-cta"
-                      onClick={() => openView("overview")}
+                      onClick={handleOpenWalletClick}
                     >
                       {t("Open wallet", "Cüzdanı aç")}
                     </button>
@@ -2025,7 +2038,7 @@ export function SoraKickersApp({
                         className={isFeatured ? "sk-primary sk-term-btn-featured" : "sk-outline sk-term-btn"}
                         onClick={() => {
                           setSelectedPlanIdx(idx);
-                          openView("overview");
+                          handleOpenWalletClick();
                         }}
                       >
                         <span>
@@ -2069,7 +2082,7 @@ export function SoraKickersApp({
                   <button
                     type="button"
                     className="sk-primary sk-sm"
-                    onClick={() => openView("overview")}
+                    onClick={handleOpenWalletClick}
                   >
                     {t("Open wallet", "Cüzdanı aç")}
                   </button>
@@ -2952,7 +2965,7 @@ export function SoraKickersApp({
                 <button
                   type="button"
                   className="sk-primary sk-hero-cta"
-                  onClick={() => openView("overview")}
+                  onClick={handleOpenWalletClick}
                 >
                   {t("Open wallet", "Cüzdanı aç")}
                 </button>
